@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DIAMOND — Baseball Culture Intelligence</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Lato:wght@300;400;700&display=swap');
+
+  :root {
+    --bg: #0a0a08;
+    --surface: #111110;
+    --surface2: #1a1a17;
+    --border: #2a2a25;
+    --accent: #e8c547;
+    --accent2: #c0392b;
+    --text: #e8e6df;
+    --muted: #6b6a62;
+    --tag-bg: #1f1f1a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Lato', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,10,8,0.95);
+    backdrop-filter: blur(12px);
+  }
+
+  .logo-area {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-right: 1px solid var(--border);
+    padding-right: 2rem;
+  }
+
+  .logo-diamond {
+    width: 32px; height: 32px;
+    background: var(--accent);
+    transform: rotate(45deg);
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .logo-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 0.15em;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .logo-sub {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.55rem;
+    color: var(--muted);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1rem 0;
+  }
+
+  .lang-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 0.25rem 0.6rem;
+  }
+
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #2ecc71;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  /* SEARCH BAR */
+  .search-section {
+    padding: 2rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    background: var(--surface);
+  }
+
+  .search-wrapper {
+    flex: 1;
+    position: relative;
+  }
+
+  .search-input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 0;
+    color: var(--text);
+    font-family: 'Lato', sans-serif;
+    font-size: 1rem;
+    font-weight: 300;
+    padding: 0.85rem 3rem 0.85rem 1.2rem;
+    outline: none;
+    transition: border-color 0.2s;
+    letter-spacing: 0.03em;
+  }
+
+  .search-input:focus {
+    border-color: var(--accent);
+  }
+
+  .search-input::placeholder { color: var(--muted); }
+
+  .search-icon {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 1rem;
+    pointer-events: none;
+  }
+
+  .run-btn {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.12em;
+    padding: 0.85rem 2rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .run-btn:hover { background: #f0d060; transform: translateY(-1px); }
+  .run-btn:active { transform: translateY(0); }
+  .run-btn:disabled { background: var(--muted); cursor: not-allowed; transform: none; }
+
+  /* FILTERS */
+  .filter-bar {
+    padding: 1rem 2rem;
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .filter-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-right: 0.5rem;
+  }
+
+  .filter-chip {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    padding: 0.3rem 0.8rem;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  .filter-chip:hover { border-color: var(--accent); color: var(--accent); }
+  .filter-chip.active { border-color: var(--accent); background: var(--accent); color: #000; }
+
+  /* MAIN CONTENT */
+  .main {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    min-height: calc(100vh - 200px);
+  }
+
+  .feed {
+    border-right: 1px solid var(--border);
+    padding: 2rem;
+  }
+
+  .feed-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .feed-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 0.15em;
+    color: var(--text);
+  }
+
+  .feed-count {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  /* ARTICLE CARDS */
+  .article-card {
+    border: 1px solid var(--border);
+    margin-bottom: 1.5rem;
+    background: var(--surface);
+    transition: border-color 0.2s, transform 0.2s;
+    cursor: pointer;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .article-card:hover {
+    border-color: var(--accent);
+    transform: translateX(4px);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-header {
+    display: flex;
+    align-items: stretch;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .card-category-bar {
+    width: 4px;
+    flex-shrink: 0;
+  }
+
+  .card-meta {
+    padding: 0.8rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex: 1;
+  }
+
+  .category-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.5rem;
+    font-weight: 500;
+  }
+
+  .source-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    margin-left: auto;
+  }
+
+  .timestamp {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--muted);
+  }
+
+  .card-body {
+    padding: 1.2rem 1.2rem 1.2rem 1.4rem;
+  }
+
+  .card-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.15rem;
+    line-height: 1.4;
+    color: var(--text);
+    margin-bottom: 0.6rem;
+  }
+
+  .card-title-de {
+    font-family: 'DM Serif Display', serif;
+    font-size: 0.9rem;
+    font-style: italic;
+    color: var(--muted);
+    line-height: 1.4;
+    margin-bottom: 0.8rem;
+  }
+
+  .card-summary {
+    font-size: 0.85rem;
+    color: #8a8880;
+    line-height: 1.65;
+    margin-bottom: 1rem;
+  }
+
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    background: var(--tag-bg);
+    border: 1px solid var(--border);
+    padding: 0.15rem 0.5rem;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    padding: 2rem 1.5rem;
+  }
+
+  .sidebar-section {
+    margin-bottom: 2.5rem;
+  }
+
+  .sidebar-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .stat-label {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .stat-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.2rem;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+  }
+
+  .trend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+
+  .trend-item:hover .trend-name { color: var(--accent); }
+
+  .trend-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    color: var(--border);
+    width: 28px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .trend-name {
+    font-size: 0.82rem;
+    color: var(--text);
+    line-height: 1.4;
+    transition: color 0.2s;
+  }
+
+  .trend-count {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--muted);
+    margin-left: auto;
+  }
+
+  /* LOADING STATE */
+  .loading-state {
+    display: none;
+    padding: 3rem;
+    text-align: center;
+  }
+
+  .loading-state.visible { display: block; }
+
+  .loading-graphic {
+    display: flex;
+    justify-content: center;
+    gap: 0.4rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .loading-bar {
+    width: 3px;
+    height: 40px;
+    background: var(--accent);
+    animation: loadBar 1s ease-in-out infinite;
+  }
+
+  .loading-bar:nth-child(2) { animation-delay: 0.15s; }
+  .loading-bar:nth-child(3) { animation-delay: 0.3s; }
+  .loading-bar:nth-child(4) { animation-delay: 0.45s; }
+  .loading-bar:nth-child(5) { animation-delay: 0.6s; }
+
+  @keyframes loadBar {
+    0%, 100% { transform: scaleY(0.3); opacity: 0.3; }
+    50% { transform: scaleY(1); opacity: 1; }
+  }
+
+  .loading-text {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .loading-step {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    margin-top: 0.5rem;
+    min-height: 1em;
+  }
+
+  /* EMPTY STATE */
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 5rem 2rem;
+    text-align: center;
+  }
+
+  .empty-diamond {
+    width: 60px; height: 60px;
+    border: 2px solid var(--border);
+    transform: rotate(45deg);
+    margin-bottom: 2rem;
+  }
+
+  .empty-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .empty-sub {
+    font-size: 0.85rem;
+    color: var(--muted);
+    opacity: 0.6;
+  }
+
+  /* CATEGORY COLORS */
+  .cat-spieler { background: #3498db; }
+  .cat-mode { background: #9b59b6; }
+  .cat-gesellschaft { background: var(--accent2); }
+  .cat-musik { background: #2ecc71; }
+  .cat-business { background: var(--accent); }
+
+  .tag-spieler { color: #3498db; background: rgba(52,152,219,0.1); border-color: rgba(52,152,219,0.3); }
+  .tag-mode { color: #9b59b6; background: rgba(155,89,182,0.1); border-color: rgba(155,89,182,0.3); }
+  .tag-gesellschaft { color: var(--accent2); background: rgba(192,57,43,0.1); border-color: rgba(192,57,43,0.3); }
+  .tag-musik { color: #2ecc71; background: rgba(46,204,113,0.1); border-color: rgba(46,204,113,0.3); }
+  .tag-business { color: var(--accent); background: rgba(232,197,71,0.1); border-color: rgba(232,197,71,0.3); }
+
+  /* ERROR */
+  .error-msg {
+    background: rgba(192,57,43,0.1);
+    border: 1px solid rgba(192,57,43,0.3);
+    color: #e74c3c;
+    padding: 1rem 1.2rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    margin-bottom: 1.5rem;
+    display: none;
+  }
+
+  .error-msg.visible { display: block; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  /* TICKER */
+  .ticker {
+    background: var(--accent);
+    color: #000;
+    padding: 0.3rem 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .ticker-inner {
+    display: inline-block;
+    animation: ticker 30s linear infinite;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    font-weight: 500;
+  }
+
+  @keyframes ticker {
+    from { transform: translateX(100vw); }
+    to { transform: translateX(-100%); }
+  }
+
+  /* ARTICLE DETAIL MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 1000;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-overlay.visible { display: flex; align-items: center; justify-content: center; padding: 2rem; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    max-width: 700px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    animation: modalIn 0.3s ease;
+  }
+
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.95) translateY(20px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .modal-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .modal-close {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 1.2rem;
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .modal-close:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  .modal-body { padding: 1.5rem; }
+  .modal-title { font-family: 'DM Serif Display', serif; font-size: 1.5rem; line-height: 1.4; margin-bottom: 0.5rem; }
+  .modal-title-de { font-family: 'DM Serif Display', serif; font-style: italic; font-size: 1.1rem; color: var(--muted); margin-bottom: 1.2rem; }
+  .modal-analysis { font-size: 0.9rem; line-height: 1.8; color: #a0a098; }
+  .modal-analysis p { margin-bottom: 1rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <div class="logo-diamond"></div>
+    <div>
+      <div class="logo-text">DIAMOND</div>
+      <div class="logo-sub">Baseball Culture Intelligence</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="lang-badge">DE / EN</div>
+    <div style="display:flex;align-items:center;gap:0.5rem;">
+      <div class="status-dot"></div>
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:0.6rem;color:var(--muted);letter-spacing:0.1em;">AGENT ONLINE</span>
+    </div>
+  </div>
+</header>
+
+<div class="ticker">
+  <span class="ticker-inner">⬥ DIAMOND BASEBALL CULTURE FEED ⬥ SPIELER · MODE · GESELLSCHAFT · MUSIK · BUSINESS ⬥ INTERNATIONAL BASEBALL INTELLIGENCE ⬥ ZWEISPRACHIG DE/EN ⬥ POWERED BY AI AGENT ⬥ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+</div>
+
+<div class="search-section">
+  <div class="search-wrapper">
+    <input type="text" id="searchInput" class="search-input"
+      placeholder="Thema eingeben — z.B. 'Shohei Ohtani Fashion' oder 'Baseball in Japan'…"
+      value="International Baseball Culture 2024 2025">
+    <span class="search-icon">⌕</span>
+  </div>
+  <button class="run-btn" id="runBtn" onclick="runAgent()">⬥ AGENT STARTEN</button>
+</div>
+
+<div class="filter-bar">
+  <span class="filter-label">Filter:</span>
+  <button class="filter-chip active" data-cat="all" onclick="setFilter('all', this)">Alle</button>
+  <button class="filter-chip" data-cat="spieler" onclick="setFilter('spieler', this)">⚾ Spieler</button>
+  <button class="filter-chip" data-cat="mode" onclick="setFilter('mode', this)">🎽 Mode & Stil</button>
+  <button class="filter-chip" data-cat="gesellschaft" onclick="setFilter('gesellschaft', this)">🌍 Gesellschaft</button>
+  <button class="filter-chip" data-cat="musik" onclick="setFilter('musik', this)">🎵 Musik & Pop</button>
+  <button class="filter-chip" data-cat="business" onclick="setFilter('business', this)">💼 Business</button>
+</div>
+
+<div class="main">
+  <div class="feed">
+    <div class="feed-header">
+      <div class="feed-title">CULTURE FEED</div>
+      <div class="feed-count" id="feedCount">— Artikel</div>
+    </div>
+
+    <div class="error-msg" id="errorMsg"></div>
+    <div class="loading-state" id="loadingState">
+      <div class="loading-graphic">
+        <div class="loading-bar"></div>
+        <div class="loading-bar"></div>
+        <div class="loading-bar"></div>
+        <div class="loading-bar"></div>
+        <div class="loading-bar"></div>
+      </div>
+      <div class="loading-text">Agent arbeitet…</div>
+      <div class="loading-step" id="loadingStep">Suche internationale Quellen…</div>
+    </div>
+
+    <div id="articleFeed">
+      <div class="empty-state">
+        <div class="empty-diamond"></div>
+        <div class="empty-title">Bereit zum Start</div>
+        <div class="empty-sub">Starte den Agenten, um Baseball-Culture-News zu laden.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-title">⬥ Session Stats</div>
+      <div class="stat-row">
+        <span class="stat-label">Artikel geladen</span>
+        <span class="stat-value" id="statTotal">0</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Kategorien aktiv</span>
+        <span class="stat-value">5</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Sprachen</span>
+        <span class="stat-value" style="font-size:0.9rem;font-family:'IBM Plex Mono',monospace;">DE / EN</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-title">⬥ Top Themen</div>
+      <div id="trendList">
+        <div class="trend-item"><span class="trend-num">—</span><span class="trend-name" style="color:var(--muted);">Starte den Agenten</span></div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-title">⬥ Kategorien</div>
+      <div class="stat-row"><span class="stat-label">⚾ Spieler & Persönlichkeiten</span><span class="stat-value" id="cnt-spieler">0</span></div>
+      <div class="stat-row"><span class="stat-label">🎽 Mode & Stil</span><span class="stat-value" id="cnt-mode">0</span></div>
+      <div class="stat-row"><span class="stat-label">🌍 Gesellschaft & Politik</span><span class="stat-value" id="cnt-gesellschaft">0</span></div>
+      <div class="stat-row"><span class="stat-label">🎵 Musik & Pop-Kultur</span><span class="stat-value" id="cnt-musik">0</span></div>
+      <div class="stat-row"><span class="stat-label">💼 Business & Sponsoring</span><span class="stat-value" id="cnt-business">0</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modalContent">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="modalTitle"></div>
+        <div class="modal-title-de" id="modalTitleDe"></div>
+      </div>
+      <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-analysis" id="modalAnalysis"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let allArticles = [];
+let currentFilter = 'all';
+
+const catConfig = {
+  spieler:     { label: 'Spieler & Persönlichkeiten', emoji: '⚾', color: '#3498db' },
+  mode:        { label: 'Mode & Stil',                emoji: '🎽', color: '#9b59b6' },
+  gesellschaft:{ label: 'Gesellschaft & Politik',     emoji: '🌍', color: '#c0392b' },
+  musik:       { label: 'Musik & Pop-Kultur',         emoji: '🎵', color: '#2ecc71' },
+  business:    { label: 'Business & Sponsoring',      emoji: '💼', color: '#e8c547' }
+};
+
+function formatDate(dateStr) {
+  if (!dateStr) return '';
+  try {
+    const d = new Date(dateStr);
+    const now = new Date();
+    const diffDays = Math.round((now - d) / 86400000);
+    if (diffDays === 0) return 'Heute';
+    if (diffDays === 1) return 'Gestern';
+    if (diffDays <= 10) return `vor ${diffDays} Tagen`;
+    return dateStr;
+  } catch { return dateStr; }
+}
+
+function isWithinTenDays(dateStr) {
+  if (!dateStr) return true; // give benefit of doubt if missing
+  try {
+    const d = new Date(dateStr);
+    const diffDays = (new Date() - d) / 86400000;
+    return diffDays >= 0 && diffDays <= 10;
+  } catch { return true; }
+}
+
+function repairAndParseJSON(raw) {
+  let text = raw.replace(/```json|```/g, '').trim();
+  try { return JSON.parse(text); } catch {}
+
+  const start = text.indexOf('[');
+  if (start === -1) return null;
+  text = text.slice(start);
+  try { return JSON.parse(text); } catch {}
+
+  // Repair truncated JSON by finding last complete object
+  let depth = 0, lastGoodEnd = -1, inString = false, escape = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (escape) { escape = false; continue; }
+    if (c === '\\' && inString) { escape = true; continue; }
+    if (c === '"') { inString = !inString; continue; }
+    if (inString) continue;
+    if (c === '{') depth++;
+    if (c === '}') { depth--; if (depth === 0) lastGoodEnd = i; }
+  }
+  if (lastGoodEnd !== -1) {
+    try { return JSON.parse(text.slice(0, lastGoodEnd + 1) + ']'); } catch {}
+  }
+  return null;
+}
+
+async function runAgent() {
+  const query = document.getElementById('searchInput').value.trim();
+  if (!query) return;
+
+  const btn = document.getElementById('runBtn');
+  btn.disabled = true;
+  btn.textContent = '… LÄUFT';
+
+  document.getElementById('articleFeed').innerHTML = '';
+  document.getElementById('loadingState').classList.add('visible');
+  document.getElementById('errorMsg').classList.remove('visible');
+
+  const steps = [
+    'Suche internationale Quellen…',
+    'Analysiere Baseball-Culture-Content…',
+    'Kategorisiere Artikel…',
+    'Übersetze Titel ins Deutsche…',
+    'Erstelle Zusammenfassungen…',
+    'Sortiere nach Relevanz…'
+  ];
+  let stepIdx = 0;
+  const stepInterval = setInterval(() => {
+    document.getElementById('loadingStep').textContent = steps[Math.min(stepIdx++, steps.length-1)];
+  }, 1200);
+
+  const systemPrompt = `Du bist DIAMOND, ein hochspezialisierter KI-Agent für internationale Baseball-Kultur-Nachrichten.
+
+Deine Aufgabe:
+1. Suche und analysiere aktuelle internationale Nachrichten/Themen über Baseball-Kultur
+2. Fokus NICHT auf Spielergebnisse, sondern auf: Spielerpersönlichkeiten, Mode & Style, gesellschaftliche Aspekte, Musik & Pop-Kultur, Business & Sponsoring
+3. Berücksichtige AUSSCHLIESSLICH Nachrichten und Ereignisse der letzten 10 Tage (ab heute: ${new Date().toISOString().slice(0,10)}). Ältere Inhalte dürfen nicht verwendet werden. Füge im Feld "date" das geschätzte Erscheinungsdatum im Format YYYY-MM-DD ein.
+4. Erstelle genau 5 Artikel-Einträge als JSON-Array
+
+Antworte NUR mit einem gültigen JSON-Array, ohne Markdown, ohne Backticks, ohne Preamble. Halte "summary" kurz (max. 2 Sätze):
+[
+  {
+    "id": 1,
+    "title_en": "Englischer Titel (originaler Stil, wie ein Magazin-Headline)",
+    "title_de": "Deutscher Titel (gut übersetzt, journalistisch)",
+    "category": "spieler|mode|gesellschaft|musik|business",
+    "source": "z.B. The Athletic / ESPN / Bleacher Report / AP Sports / etc.",
+    "region": "z.B. USA / Japan / Korea / Dominican Republic / Cuba",
+    "summary": "Englische Zusammenfassung in 2-3 prägnanten Sätzen. Fokus auf kulturelle, gesellschaftliche oder persönliche Aspekte — niemals Spielergebnisse.",
+    "tags": ["tag1", "tag2", "tag3"],
+    "relevance_score": 85,
+    "date": "YYYY-MM-DD"
+  }
+]
+
+Kategorien-Definitionen:
+- spieler: Persönlichkeit, Lifestyle, Story, Aussehen, Interview, Mindset eines Spielers
+- mode: Outfits, Sneakers, Accessoires, Fashion Collabs, Style auf/neben dem Feld
+- gesellschaft: Soziale Themen, Diversität, Politik, Geschichte, Community-Engagement
+- musik: Hip-Hop/Baseball, Walkup Songs, Musiker-Spieler-Kollaborationen, Pop-Kultur-Referenzen
+- business: Endorsements, Brand-Deals, Team-Wirtschaft, Sponsoring, Merchandise-Trends
+
+Thema der Suche: "${query}"
+
+Sei kreativ, relevant und zeige echte Kenntnis der internationalen Baseball-Kultur. Variiere Regionen und Kategorien.`;
+
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 4000,
+        system: systemPrompt,
+        messages: [{ role: "user", content: `Generiere Baseball-Culture-Artikel für: "${query}"` }]
+      })
+    });
+
+    clearInterval(stepInterval);
+    const data = await response.json();
+
+    if (!response.ok) throw new Error(data.error?.message || 'API Fehler');
+
+    const raw = data.content.map(b => b.text || '').join('');
+    const articles = repairAndParseJSON(raw);
+    if (!articles || articles.length === 0) throw new Error('Keine Artikel erhalten. Bitte erneut versuchen.');
+
+    const fresh = articles.filter(a => isWithinTenDays(a.date));
+    if (fresh.length === 0) throw new Error('Keine Artikel der letzten 10 Tage gefunden. Bitte erneut versuchen.');
+
+    allArticles = fresh;
+    renderArticles();
+    updateSidebar(articles);
+
+  } catch (err) {
+    clearInterval(stepInterval);
+    const errEl = document.getElementById('errorMsg');
+    errEl.textContent = `⚠ Agent-Fehler: ${err.message}`;
+    errEl.classList.add('visible');
+    document.getElementById('articleFeed').innerHTML = `<div class="empty-state"><div class="empty-diamond"></div><div class="empty-title">Fehler</div><div class="empty-sub">Bitte erneut versuchen.</div></div>`;
+  }
+
+  document.getElementById('loadingState').classList.remove('visible');
+  btn.disabled = false;
+  btn.textContent = '⬥ AGENT STARTEN';
+}
+
+function renderArticles() {
+  const filtered = currentFilter === 'all'
+    ? allArticles
+    : allArticles.filter(a => a.category === currentFilter);
+
+  document.getElementById('feedCount').textContent = `${filtered.length} Artikel`;
+  document.getElementById('statTotal').textContent = allArticles.length;
+
+  if (filtered.length === 0) {
+    document.getElementById('articleFeed').innerHTML = `<div class="empty-state"><div class="empty-diamond"></div><div class="empty-title">Keine Treffer</div><div class="empty-sub">Keine Artikel in dieser Kategorie.</div></div>`;
+    return;
+  }
+
+  document.getElementById('articleFeed').innerHTML = filtered.map((a, i) => {
+    const cfg = catConfig[a.category] || catConfig.spieler;
+    const delay = i * 0.08;
+    return `
+    <div class="article-card" onclick="openModal(${a.id})" style="animation-delay:${delay}s">
+      <div class="card-header">
+        <div class="card-category-bar" style="background:${cfg.color}"></div>
+        <div class="card-meta">
+          <span class="category-tag tag-${a.category}">${cfg.emoji} ${cfg.label}</span>
+          <span class="timestamp">${a.region}</span>
+          <span class="source-tag">${formatDate(a.date)} · ${a.source}</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">${a.title_en}</div>
+        <div class="card-title-de">${a.title_de}</div>
+        <div class="card-summary">${a.summary}</div>
+        <div class="card-tags">
+          ${(a.tags||[]).map(t => `<span class="tag">#${t}</span>`).join('')}
+          <span class="tag" style="margin-left:auto;color:var(--accent);border-color:rgba(232,197,71,0.3);">Score ${a.relevance_score}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function updateSidebar(articles) {
+  // Category counts
+  ['spieler','mode','gesellschaft','musik','business'].forEach(cat => {
+    document.getElementById('cnt-' + cat).textContent = articles.filter(a => a.category === cat).length;
+  });
+
+  // Trends (tag frequency)
+  const tagFreq = {};
+  articles.forEach(a => (a.tags||[]).forEach(t => { tagFreq[t] = (tagFreq[t]||0)+1; }));
+  const sorted = Object.entries(tagFreq).sort((a,b) => b[1]-a[1]).slice(0,7);
+
+  document.getElementById('trendList').innerHTML = sorted.map(([tag, count], i) => `
+    <div class="trend-item" onclick="document.getElementById('searchInput').value='${tag}';runAgent()">
+      <span class="trend-num">${i+1}</span>
+      <span class="trend-name">${tag}</span>
+      <span class="trend-count">${count}×</span>
+    </div>
+  `).join('') || '<div class="trend-item"><span class="trend-name" style="color:var(--muted)">Keine Daten</span></div>';
+}
+
+function setFilter(cat, el) {
+  currentFilter = cat;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderArticles();
+}
+
+async function openModal(id) {
+  const article = allArticles.find(a => a.id == id);
+  if (!article) return;
+
+  const cfg = catConfig[article.category];
+  document.getElementById('modalTitle').textContent = article.title_en;
+  document.getElementById('modalTitleDe').textContent = article.title_de;
+  document.getElementById('modalAnalysis').innerHTML = `<p style="color:var(--muted);font-family:'IBM Plex Mono',monospace;font-size:0.65rem;letter-spacing:0.1em;">Lade Analyse…</p>`;
+  document.getElementById('modalOverlay').classList.add('visible');
+
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        messages: [{
+          role: "user",
+          content: `Schreibe eine tiefgründige, kulturelle Analyse (zweisprachig: erst Englisch, dann Deutsch) für diesen Baseball-Culture-Artikel:
+
+Titel: "${article.title_en}"
+Kategorie: ${cfg.label}
+Region: ${article.region}
+Summary: ${article.summary}
+
+Format:
+**EN:** [3-4 Sätze englische Analyse mit kulturellem Tiefgang]
+
+**DE:** [3-4 Sätze deutsche Analyse]
+
+Fokus auf kulturelle Bedeutung, gesellschaftliche Relevanz, Trends. Keine Spielergebnisse.`
+        }]
+      })
+    });
+    const data = await response.json();
+    const text = data.content.map(b => b.text||'').join('').trim();
+    document.getElementById('modalAnalysis').innerHTML = text.split('\n').map(line =>
+      line.trim() ? `<p>${line}</p>` : ''
+    ).join('');
+  } catch {
+    document.getElementById('modalAnalysis').innerHTML = '<p style="color:var(--muted)">Analyse nicht verfügbar.</p>';
+  }
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModalDirect();
+}
+function closeModalDirect() {
+  document.getElementById('modalOverlay').classList.remove('visible');
+}
+
+// Enter key
+document.getElementById('searchInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') runAgent();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "diamond-baseball-culture-agent",
+  "version": "1.0.0",
+  "description": "DIAMOND — International Baseball Culture Intelligence Agent",
+  "main": "scripts/agent.js",
+  "scripts": {
+    "start": "node scripts/agent.js",
+    "test": "node scripts/agent.js"
+  },
+  "dependencies": {}
+}
